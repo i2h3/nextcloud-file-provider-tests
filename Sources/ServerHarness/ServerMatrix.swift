@@ -18,7 +18,7 @@ public enum ServerMatrix {
     ///
     /// - Parameters:
     ///     - tags: The releases to deploy, or an empty array to derive the matrix from what `latest` turns out to be.
-    ///     - includesPush: Whether every release is additionally deployed with the High Performance Backend for Files.
+    ///     - includesPush: Whether to enable push for explicit tags or add a push variant for each automatically selected release.
     ///     - report: Called with each line worth showing while the deployment proceeds.
     ///
     /// - Returns: The deployed servers, in the order the tests will see them.
@@ -28,9 +28,11 @@ public enum ServerMatrix {
     public static func deploy(tags: [String], includesPush: Bool, report: (String) -> Void) async throws -> [ManagedServer] {
         var deployed = [ManagedServer]()
 
+        let variants = pushVariants(tags: tags, includesPush: includesPush)
+
         do {
             for tag in tags.isEmpty ? [ServerTags.latest] : tags {
-                deployed += try await deploy(tag: tag, includesPush: includesPush, report: report)
+                deployed += try await deploy(tag: tag, variants: variants, report: report)
             }
 
             guard tags.isEmpty else {
@@ -46,7 +48,7 @@ public enum ServerMatrix {
             }
 
             report("Nextcloud \(ServerTags.latest) reports \(versionString), so the release before it is \(previous).")
-            deployed += try await deploy(tag: previous, includesPush: includesPush, report: report)
+            deployed += try await deploy(tag: previous, variants: variants, report: report)
 
             return deployed
         } catch {
@@ -60,21 +62,32 @@ public enum ServerMatrix {
     }
 
     ///
-    /// Deploy one release, once plainly and once with push notifications when asked.
+    /// Selects the push configurations to deploy for each release.
+    ///
+    static func pushVariants(tags: [String], includesPush: Bool) -> [Bool] {
+        guard includesPush else {
+            return [false]
+        }
+
+        return tags.isEmpty ? [false, true] : [true]
+    }
+
+    ///
+    /// Deploy one release in each selected push configuration.
     ///
     /// - Parameters:
     ///     - tag: The release to deploy.
-    ///     - includesPush: Whether to deploy it a second time with the High Performance Backend for Files.
+    ///     - variants: The push configurations to deploy in order.
     ///     - report: Called with each line worth showing.
     ///
     /// - Returns: The deployed servers.
     ///
     /// - Throws: Whatever deployment raises.
     ///
-    private static func deploy(tag: String, includesPush: Bool, report: (String) -> Void) async throws -> [ManagedServer] {
+    private static func deploy(tag: String, variants: [Bool], report: (String) -> Void) async throws -> [ManagedServer] {
         var deployed = [ManagedServer]()
 
-        for isPushEnabled in includesPush ? [false, true] : [false] {
+        for isPushEnabled in variants {
             report("Deploying Nextcloud \(tag)\(isPushEnabled ? " with push notifications" : "")...")
             let server = try await ManagedServer.deploy(tag: tag, isPushEnabled: isPushEnabled)
             deployed.append(server)

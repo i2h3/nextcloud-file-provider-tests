@@ -54,9 +54,9 @@ struct Run: AsyncParsableCommand {
     var packagePath: String = FileManager.default.currentDirectoryPath
 
     ///
-    /// Whether every release is additionally deployed with the High Performance Backend for Files.
+    /// Whether to deploy push-enabled servers.
     ///
-    @Flag(name: .long, help: "Also deploy every release with push notifications, as a second matrix entry.")
+    @Flag(name: .long, help: "Enable push for the specified tags. Without --tags, deploy each release both with and without push.")
     var withPush = false
 
     ///

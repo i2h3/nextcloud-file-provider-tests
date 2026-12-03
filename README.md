@@ -189,8 +189,17 @@ Both halves are recorded as they were found: a server's descriptor carries the v
 alongside the tag it was deployed under, because `latest` is a moving target and two runs weeks apart
 under the same tag may well have tested different releases.
 
-Useful options of the run: `--tags` names the releases explicitly and switches the derivation off, `--with-push` deploys every release a second
-time with the High Performance Backend for Files, `--filter` is passed on to the test process,
+To run only the push-enabled variant of the latest release:
+
+```bash
+swift run tests --tags latest --with-push
+```
+
+With explicit tags, each named release is deployed once, with push enabled only if requested.
+Without explicit tags, `--with-push` deploys both polling and push variants for each release.
+The same selection applies to `prepare`.
+
+Other options include `--filter`, which is passed on to the test process,
 `--keep-containers` leaves the servers up for investigating a failure, `--no-client-reset` leaves the
 desktop client on this machine untouched (for suites which need no client, such as the server
 provisioning ones), `--allow-development-client` accepts a client the system policy rejects, and
@@ -315,7 +324,7 @@ noise the numbers already carry, which is the answer one wants from the older ha
 
 The one slow number is the client polling for server-side changes, and `notify_push` removes it
 almost entirely — a factor of thirty on the direction which dominates the run time. Both
-configurations are worth testing, because both are deployed in the wild; `--with-push` adds the second
+configurations are worth testing, because both are deployed in the wild; with automatic release selection, `--with-push` adds the second
 one. Waits for anything the server originates are given three minutes, which is generous against the
 29 s baseline rather than optimistic.
 
