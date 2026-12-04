@@ -50,7 +50,7 @@ struct LocalDeleteTests {
             var reachedServer = true
 
             do {
-                try await Waiter.poll("the server lets go of \"\(name)\"", timeout: LiveEnvironment.scaled(.seconds(180))) {
+                try await Waiter.poll("the server lets go of \"\(name)\"", timeout: KnownLimitation.propagationTimeout(for: cell)) {
                     try await !room.remoteChildren(of: subject.parentRemotePath).contains { $0.name == name }
                 }
             } catch is WaitTimeoutError {

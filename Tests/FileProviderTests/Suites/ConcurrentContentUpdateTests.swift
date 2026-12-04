@@ -125,7 +125,7 @@ struct ConcurrentContentUpdateTests {
             var converged = true
 
             do {
-                try await Waiter.poll("both sides settle on the same content", timeout: LiveEnvironment.scaled(.seconds(300))) {
+                try await Waiter.poll("both sides settle on the same content", timeout: KnownLimitation.propagationTimeout(for: cell, normally: .seconds(300))) {
                     let remote = try await room.remoteChildren(of: subject.parentRemotePath).map(\.name).sorted()
 
                     let listing = try await Deadline.runBlocking(within: LiveEnvironment.scaled(.seconds(30))) {
@@ -162,7 +162,7 @@ struct ConcurrentContentUpdateTests {
             guard converged else {
                 Issue.record("""
                 A local write refused once by the server was abandoned rather than retried, so the two sides hold different bytes for "\(name)" permanently. \
-                The client wrote \(byClient.count) bytes and the server \(byServer.count), and five minutes later neither had moved. \
+                The client wrote \(byClient.count) bytes and the server \(byServer.count), and the two sides still disagreed at the propagation deadline. \
                 Every result the specification permits ends with the two sides agreeing, whichever version won and whether or not a copy was kept — and this run ends with neither. \
                 Read the extension log for the subject's name beside a non-2xx status before concluding anything: measured on 2026-10-09, the upload met HTTP 423 Locked, the extension answered the system with NSFileProviderErrorCannotSynchronize, and nothing retried it.
                 """)

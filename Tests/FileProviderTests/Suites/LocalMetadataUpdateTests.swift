@@ -45,7 +45,7 @@ struct LocalMetadataUpdateTests {
             let started = ContinuousClock.now
             try FileManager.default.moveItem(at: oldURL, to: newURL)
 
-            try await Waiter.poll("the server takes the new name", timeout: LiveEnvironment.scaled(.seconds(180))) {
+            try await Waiter.poll("the server takes the new name", timeout: KnownLimitation.propagationTimeout(for: cell)) {
                 try await room.remoteChildren(of: subject.parentRemotePath).contains { $0.name == after }
             }
 

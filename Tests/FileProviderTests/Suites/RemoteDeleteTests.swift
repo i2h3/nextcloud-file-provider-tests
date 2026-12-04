@@ -58,7 +58,7 @@ struct RemoteDeleteTests {
             // `lstat` on the one path, never a listing of the parent. A cell whose precondition is that the item was never enumerated cannot be judged by enumerating it, and half of these cells are exactly that.
             let url = room.localURL(of: subject.localPath(of: name))
 
-            try await Waiter.waitUntilBlocking("\"\(name)\" disappears from the client", timeout: LiveEnvironment.scaled(.seconds(180))) {
+            try await Waiter.waitUntilBlocking("\"\(name)\" disappears from the client", timeout: KnownLimitation.propagationTimeout(for: cell)) {
                 try LocalNode.at(url) == nil
             }
 

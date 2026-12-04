@@ -15,6 +15,14 @@ import Testing
 ///
 enum KnownLimitation {
     ///
+    /// Bounds the wait for the operation under test after its fixtures are ready.
+    ///
+    static func propagationTimeout(for cell: Scenario, normally timeout: Duration = .seconds(180)) -> Duration {
+        let duration = reason(for: cell.description) == nil ? timeout : min(timeout, .seconds(60))
+        return LiveEnvironment.scaled(duration)
+    }
+
+    ///
     /// Why this cell is expected to fail, if it is.
     ///
     /// - Parameters:

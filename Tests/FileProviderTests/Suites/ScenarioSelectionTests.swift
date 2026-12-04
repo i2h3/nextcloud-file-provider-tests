@@ -234,6 +234,20 @@ struct ScenarioSelectionTests {
         """)
     }
 
+    @Test
+    func `Only known limitations get the shorter propagation deadline.`() {
+        let cells = Generator.matrix(for: .a).values.flatMap(\.self).filter(ScenarioSelection.isBuildable)
+        let shortened = cells.filter { KnownLimitation.propagationTimeout(for: $0) == LiveEnvironment.scaled(.seconds(60)) }
+        #expect(shortened.count == 33)
+
+        for cell in cells {
+            let limited = KnownLimitation.reason(for: cell.description) != nil
+            #expect(KnownLimitation.propagationTimeout(for: cell) == LiveEnvironment.scaled(.seconds(limited ? 60 : 180)))
+            #expect(KnownLimitation.propagationTimeout(for: cell, normally: .seconds(300)) == LiveEnvironment.scaled(.seconds(limited ? 60 : 300)))
+            #expect(KnownLimitation.propagationTimeout(for: cell, normally: .seconds(10)) == LiveEnvironment.scaled(.seconds(10)))
+        }
+    }
+
     ///
     /// How many cells run expecting to fail, counted by quadrant.
     ///
