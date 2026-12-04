@@ -213,6 +213,9 @@ The environment the runner passes to the test process, should a run need to be r
 | `FPT_ALLOW_UNNOTARIZED_CLIENT` | Accepts a client the system policy rejects, such as a development build |
 | `FPT_REPETITIONS` | How many times a characterisation suite repeats each cell. Those suites skip themselves without it |
 
+Cases marked as known limitations still run. Their final propagation wait is capped at 60 seconds
+before applying `FPT_TIMEOUT_SCALE`. Room setup and fixture preparation use their usual deadlines.
+
 ### Characterisation suites
 
 Two suites measure rather than assert, and they exist because the contract suites found something

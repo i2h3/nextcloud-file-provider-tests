@@ -75,7 +75,7 @@ struct LocalCreateTests {
             // One wait rather than two, and the hardened one. This used to poll `remoteChildren` with a bare `try`, so a listing which *raised* ended the cell instead of being retried — and a directory the provider has just created raises for a moment: Nextcloud reports `oc:size` as -1 for a folder whose size has not been computed yet, which the client library rejects with "Failed to get size for". The run of 2026-10-09 lost one cell that way, and earlier runs lost the opposite one, which is how it reads as a coin toss rather than a property of the root.
             //
             // ``CleanRoom/waitForRemoteEntry(named:in:timeout:)`` already treats a refusal as "not yet", and its entry is wanted a few lines down in any case.
-            let entry = try await room.waitForRemoteEntry(named: name, in: site.parentRemotePath, timeout: LiveEnvironment.scaled(.seconds(180)))
+            let entry = try await room.waitForRemoteEntry(named: name, in: site.parentRemotePath, timeout: KnownLimitation.propagationTimeout(for: cell))
 
             MetricsRecorder.record("client to server creation", duration: ContinuousClock.now - started, in: room, test: cell.description)
 

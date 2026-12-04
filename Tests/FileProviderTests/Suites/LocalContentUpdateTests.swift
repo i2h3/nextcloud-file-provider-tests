@@ -52,7 +52,7 @@ struct LocalContentUpdateTests {
             let started = ContinuousClock.now
             try replacement.write(to: contentURL)
 
-            try await Waiter.poll("the server takes the new content", timeout: LiveEnvironment.scaled(.seconds(180))) {
+            try await Waiter.poll("the server takes the new content", timeout: KnownLimitation.propagationTimeout(for: cell)) {
                 try await room.remoteFingerprint(of: contentRemotePath) == expected
             }
 

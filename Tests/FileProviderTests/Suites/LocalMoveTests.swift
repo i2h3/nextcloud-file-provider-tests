@@ -53,7 +53,7 @@ struct LocalMoveTests {
             let started = ContinuousClock.now
             try FileManager.default.moveItem(at: from, to: to)
 
-            try await Waiter.poll("the item arrives at its destination on the server", timeout: LiveEnvironment.scaled(.seconds(180))) {
+            try await Waiter.poll("the item arrives at its destination on the server", timeout: KnownLimitation.propagationTimeout(for: cell)) {
                 try await room.remoteChildren(of: subject.destinationRemotePath ?? "/").contains { $0.name == name }
             }
 
