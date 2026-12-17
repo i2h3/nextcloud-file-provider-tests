@@ -268,6 +268,32 @@ struct RunIndexTests {
     }
 
     ///
+    /// Two deployments of one release are two subjects, and the page has to say which is which.
+    ///
+    /// The tag is the same for both, so asking the tag alone named them both `latest` and left every row of the comparison run ambiguous — on the one run whose whole purpose is the comparison.
+    ///
+    @Test
+    func `A release deployed with and without push is told apart on every row.`() throws {
+        let cell = "remote delete item:dataless kind:file size:small at:standard:root trash:with"
+        let plain = Self.room(cell: cell)
+
+        let pushed = try RoomManifest(testName: plain.testName, cell: cell, user: "user-pushed", server: RunManifestServer(ServerUnderTest(
+            tag: "latest",
+            serverAddress: #require(URL(string: "http://127.0.0.1:51660")),
+            containerIdentifier: "beef",
+            adminUser: "admin",
+            adminPassword: "secret",
+            isPushEnabled: true,
+            versionString: "35.1.0"
+        )))
+
+        let html = RunIndex.render(Self.evidence(of: [plain, pushed]))
+
+        #expect(html.contains("· latest with push"), "The push half of the matrix is not named, so both halves read as the same server.")
+        #expect(html.contains("· latest<"), "The plain half of the matrix is not named.")
+    }
+
+    ///
     /// Substrings captured by a pattern.
     ///
     /// - Parameters:

@@ -43,7 +43,9 @@ public enum RunIndex {
         let ordered = quadrants.sorted { $0.key < $1.key }
 
         // No cell description carries a server, so a run which deployed more than one writes every label on the page twice — generated cells included. Asked of the rooms rather than of the manifest, because a run whose manifest is missing still has to be readable.
-        let namesServer = Set(rooms.map(\.server.tag)).count > 1
+        //
+        // By tag and push together, not by tag alone. A release deployed once plainly and once with the High Performance Backend carries the same tag both times, so asking only the tag named both halves of that pair "latest" and left the page as ambiguous as it was before — on exactly the run which exists to compare them.
+        let namesServer = Set(rooms.map { ServerIdentity(of: $0.server) }).count > 1
 
         var html = header(evidence)
 
@@ -601,7 +603,7 @@ public enum RunIndex {
             return cell
         }
 
-        return "\(cell) · \(room.server.tag)"
+        return "\(cell) · \(ServerIdentity(of: room.server).description)"
     }
 
     ///
