@@ -15,10 +15,23 @@ import Testing
 ///
 enum KnownLimitation {
     ///
-    /// Bounds the wait for the operation under test after its fixtures are ready.
+    /// How long a cell waits for the operation under test to propagate, once its fixtures are ready.
+    ///
+    /// A cell carrying a reason from ``reason(for:)`` is expected to fail, and a cell expected to fail spends its whole deadline failing. Shortening theirs is most of an hour off a full run. It only ever lowers a deadline and never raises one, so a caller asking for less than the cap gets what it asked for.
+    ///
+    /// Ninety seconds rather than sixty, and the difference is the point of the number. The day the client gains one of these features the cell passes, `withKnownIssue` reports *expected issue did not occur*, and that is the only way anybody is told. A deadline shorter than propagation takes would keep the cell failing and keep the news to itself — the same silence this file exists to prevent, arrived at by a different route. Server to client propagation without push is measured at 9 to 29 seconds, in two clusters rather than a spread, so ninety seconds is three of the slow interval and sixty is two.
+    ///
+    /// ``LiveEnvironment/scaled(_:)`` is applied here. A caller which applies it again squares the scale factor, so callers pass this result to a waiter directly.
+    ///
+    /// - Parameters:
+    ///     - cell: The cell about to wait.
+    ///     - timeout: What the wait would be for a cell which is expected to hold.
+    ///
+    /// - Returns: The deadline, already scaled.
     ///
     static func propagationTimeout(for cell: Scenario, normally timeout: Duration = .seconds(180)) -> Duration {
-        let duration = reason(for: cell.description) == nil ? timeout : min(timeout, .seconds(60))
+        let duration = reason(for: cell.description) == nil ? timeout : min(timeout, .seconds(90))
+
         return LiveEnvironment.scaled(duration)
     }
 
