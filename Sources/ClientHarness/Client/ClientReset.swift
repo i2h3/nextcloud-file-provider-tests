@@ -36,7 +36,7 @@ public enum ClientReset {
             accounts: ClientConfigurationFile.accounts(in: ClientPaths.configurationFile),
             domainDirectories: clientDomainDirectories(),
             stateDirectories: stateDirectories.filter { try LocalDirectory.exists($0) },
-            hasKeychainCredentials: hasKeychainCredentials(),
+            keychainCredentials: keychainCredentials(),
             isRunning: isClientRunning || isProviderRunning,
             isSynchronisationBlocked: ClientSynchronisation.isBlocked()
         )
@@ -142,29 +142,61 @@ public enum ClientReset {
     }
 
     ///
-    /// Whether the Keychain holds at least one credential of the client.
+    /// The Keychain credentials this harness left behind, by account name.
     ///
-    /// - Returns: `true` if an entry of ``ClientPaths/keychainService`` exists.
+    /// Matched on the account rather than on the service, which is the correction this function exists for. It asked for entries of a service named "Nextcloud" and the client sets no service at all: it writes a generic password whose service is empty and whose account and label are both the user name. So the question was always answered "none", the reset below always removed nothing, and nobody noticed, because an inventory reporting nothing to remove is exactly what a clean machine reports too.
     ///
-    private static func hasKeychainCredentials() async throws -> Bool {
-        let result = try await ProcessRunner.run(URL(filePath: "/usr/bin/security"), arguments: ["find-generic-password", "-s", ClientPaths.keychainService])
+    /// What it cost: one credential per test, kept forever. The machine this was found on held one thousand eight hundred and eighty-one of them, the oldest dated the thirteenth of September, which is every account every run has ever configured.
+    ///
+    /// Only names of the shape this harness derives are returned. An empty service is shared with other applications' keys — Safari's among them — so it cannot be used to tell the client's entries from anybody else's, and ``DerivedAccountName`` is the only safe discriminator available.
+    ///
+    /// - Returns: The account names, which may be empty, and are empty rather than throwing where the tool cannot be read.
+    ///
+    private static func keychainCredentials() async throws -> [String] {
+        let result = try await ProcessRunner.run(URL(filePath: "/usr/bin/security"), arguments: ["dump-keychain"])
 
-        return result.isSuccess
+        guard result.isSuccess else {
+            return []
+        }
+
+        var accounts = Set<String>()
+
+        for line in result.standardOutput.split(separator: "\n") {
+            let trimmed = line.trimmingCharacters(in: .whitespaces)
+
+            guard trimmed.hasPrefix("\"acct\"<blob>=\""), trimmed.hasSuffix("\"") else {
+                continue
+            }
+
+            let account = String(trimmed.dropFirst("\"acct\"<blob>=\"".count).dropLast())
+
+            guard DerivedAccountName.matches(account) else {
+                continue
+            }
+
+            accounts.insert(account)
+        }
+
+        return accounts.sorted()
     }
 
     ///
-    /// Remove every Keychain entry of the client.
+    /// Remove the Keychain credentials this harness left behind.
     ///
-    /// The tool removes one entry per invocation, so it is repeated until it reports that nothing is left. The repetition is bounded so that an unexpected failure cannot turn into an endless loop.
+    /// The tool removes one entry per invocation and an account can carry more than one, so each is repeated until it reports that nothing is left. The repetition is bounded so that an unexpected failure cannot turn into an endless loop.
+    ///
+    /// Deleting does not ask for permission the way reading a password does, which was measured before this was written: the item's data is never decrypted, so no dialog appears and a machine carrying a few thousand of them is cleared without anybody at the keyboard.
     ///
     /// - Throws: Whatever running the tool raises.
     ///
     private static func removeKeychainCredentials() async throws {
-        for _ in 0 ..< 32 {
-            let result = try await ProcessRunner.run(URL(filePath: "/usr/bin/security"), arguments: ["delete-generic-password", "-s", ClientPaths.keychainService])
+        for account in try await keychainCredentials() {
+            for _ in 0 ..< 8 {
+                let result = try await ProcessRunner.run(URL(filePath: "/usr/bin/security"), arguments: ["delete-generic-password", "-a", account])
 
-            guard result.isSuccess else {
-                return
+                guard result.isSuccess else {
+                    break
+                }
             }
         }
     }

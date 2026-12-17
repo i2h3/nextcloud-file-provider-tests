@@ -43,7 +43,7 @@ let package = Package(
 
         // Hermetic unit tests of the harness itself. These are what a bare `swift test` is expected to run anywhere.
         .testTarget(name: "ClientHarnessTests", dependencies: ["ClientHarness"]),
-        .testTarget(name: "ServerHarnessTests", dependencies: ["ServerHarness"]),
+        .testTarget(name: "ServerHarnessTests", dependencies: ["ClientHarness", "ServerHarness"]),
 
         // The end-to-end suites. They are gated on a live environment and skip themselves without one.
         .testTarget(name: "FileProviderTests", dependencies: [

@@ -20,9 +20,11 @@ public struct ClientInventory: Sendable, CustomStringConvertible {
     public let domainDirectories: [URL]
 
     ///
-    /// Whether the Keychain holds at least one credential of the client.
+    /// The Keychain credentials this harness left behind, by account name.
     ///
-    public let hasKeychainCredentials: Bool
+    /// Named rather than counted, and counted rather than reduced to a flag, because this is the one part of the inventory which was wrong for as long as it existed: it asked for entries of a service the client never sets, so it always said there were none. A list is what makes the next wrong answer visible.
+    ///
+    public let keychainCredentials: [String]
 
     ///
     /// Whether the client or its File Provider extension is running.
@@ -45,7 +47,7 @@ public struct ClientInventory: Sendable, CustomStringConvertible {
     /// Whether there is anything at all to remove.
     ///
     public var isEmpty: Bool {
-        accounts.isEmpty && domainDirectories.isEmpty && stateDirectories.isEmpty && !hasKeychainCredentials && !isSynchronisationBlocked
+        accounts.isEmpty && domainDirectories.isEmpty && stateDirectories.isEmpty && keychainCredentials.isEmpty && !isSynchronisationBlocked
     }
 
     public var description: String {
@@ -67,8 +69,8 @@ public struct ClientInventory: Sendable, CustomStringConvertible {
             lines.append("  State: \(directory.path(percentEncoded: false))")
         }
 
-        if hasKeychainCredentials {
-            lines.append("  Keychain: entries of service \"\(ClientPaths.keychainService)\"")
+        if !keychainCredentials.isEmpty {
+            lines.append("  Keychain: \(keychainCredentials.count) credential\(keychainCredentials.count == 1 ? "" : "s") of earlier test accounts, \(keychainCredentials.prefix(3).joined(separator: ", "))\(keychainCredentials.count > 3 ? " and so on" : "")")
         }
 
         if isSynchronisationBlocked {
@@ -89,14 +91,14 @@ public struct ClientInventory: Sendable, CustomStringConvertible {
     ///     - accounts: The accounts found in the client's configuration file.
     ///     - domainDirectories: The File Provider domain directories belonging to the client.
     ///     - stateDirectories: The state directories which exist.
-    ///     - hasKeychainCredentials: Whether the Keychain holds at least one credential of the client.
+    ///     - keychainCredentials: The Keychain credentials this harness left behind, by account name.
     ///     - isRunning: Whether the client or its extension is running.
     ///     - isSynchronisationBlocked: Whether the client is blocked from synchronising.
     ///
-    public init(accounts: [String], domainDirectories: [URL], stateDirectories: [URL], hasKeychainCredentials: Bool, isRunning: Bool, isSynchronisationBlocked: Bool = false) {
+    public init(accounts: [String], domainDirectories: [URL], stateDirectories: [URL], keychainCredentials: [String], isRunning: Bool, isSynchronisationBlocked: Bool = false) {
         self.accounts = accounts
         self.domainDirectories = domainDirectories
-        self.hasKeychainCredentials = hasKeychainCredentials
+        self.keychainCredentials = keychainCredentials
         self.isRunning = isRunning
         self.isSynchronisationBlocked = isSynchronisationBlocked
         self.stateDirectories = stateDirectories

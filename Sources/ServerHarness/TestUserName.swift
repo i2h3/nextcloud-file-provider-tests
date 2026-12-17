@@ -46,14 +46,16 @@ public enum TestUserName {
 
         let suffix = String(format: "%08x-%03d", stableHash(of: testName), ordinal)
         let room = maximumLength - suffix.count - 1
-        let stem = sanitized.count > room ? String(sanitized.prefix(room)) : sanitized
-        let derived = "\(stem)-\(suffix)"
+        let trimmed = sanitized.count > room ? String(sanitized.prefix(room)) : sanitized
 
-        guard derived.count < minimumLength else {
-            return derived
+        // Padded on the stem and not on the end, which matters more than it looks. A name is three parts of fixed shape, and ``ClientHarness/DerivedAccountName`` is what tells this harness's Keychain credentials from everybody else's before deleting them in bulk. Padding the end turned a three-digit ordinal into a five-digit one and put the name outside its own shape, so a short test name would have left its credential behind for ever.
+        let shortfall = minimumLength - (trimmed.count + suffix.count + 1)
+
+        guard shortfall > 0 else {
+            return "\(trimmed)-\(suffix)"
         }
 
-        return derived.padding(toLength: minimumLength, withPad: "0", startingAt: 0)
+        return "\(trimmed.padding(toLength: trimmed.count + shortfall, withPad: "0", startingAt: 0))-\(suffix)"
     }
 
     ///

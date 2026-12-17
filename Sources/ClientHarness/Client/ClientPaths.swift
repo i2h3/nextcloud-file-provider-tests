@@ -42,11 +42,6 @@ public enum ClientPaths {
     public static let fileProviderExtensionBundleIdentifier = "com.nextcloud.desktopclient.FileProviderExt"
 
     ///
-    /// The Keychain service the client stores its account credentials under.
-    ///
-    public static let keychainService = "Nextcloud"
-
-    ///
     /// The signed desktop client under test.
     ///
     public static let application = URL(filePath: "/Applications/Nextcloud.app", directoryHint: .isDirectory)

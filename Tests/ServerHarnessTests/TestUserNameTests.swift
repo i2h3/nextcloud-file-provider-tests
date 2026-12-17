@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Iva Horn
 // SPDX-License-Identifier: MIT
 
+import ClientHarness
 import Foundation
 @testable import ServerHarness
 import Testing
@@ -52,5 +53,19 @@ struct TestUserNameTests {
 
         #expect(derived.count >= TestUserName.minimumLength)
         #expect(derived.count <= TestUserName.maximumLength)
+    }
+
+    ///
+    /// The two halves of the shape have to stay the same shape.
+    ///
+    /// This produces the name and ``ClientHarness/DerivedAccountName`` recognises it, and they live in separate targets because the dependency only runs one way. What the recogniser is for is deleting Keychain credentials in bulk, so the cost of the two drifting apart is not a test which fails: it is a reset which silently stops cleaning up, exactly as the one before it did, or one which starts matching something it should not.
+    ///
+    /// Written over the shapes which actually occur — a short name, a long one truncated to fit, one which sanitizes to almost nothing, and the first and last ordinals — rather than over one example.
+    ///
+    @Test(arguments: ["a", "Suite.test", "Weird Name/With:Punctuation!", "Ümlaut.tëst", String(repeating: "long", count: 40)], [0, 1, 999])
+    func `Every derived name is recognised as one.`(_ testName: String, _ ordinal: Int) {
+        let derived = TestUserName.derive(from: testName, ordinal: ordinal)
+
+        #expect(DerivedAccountName.matches(derived), "\"\(derived)\" is derived here and not recognised there, so a reset would leave its Keychain credential behind.")
     }
 }
