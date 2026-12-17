@@ -52,7 +52,7 @@ struct RunEnvironmentTests {
     }
 
     @Test(arguments: ["0", "-1", "fast"])
-    func `A timeout scale which is not a positive number is rejected.`(_ value: String) throws {
+    func `A timeout scale which is not a positive number is rejected.`(_ value: String) {
         var variables = Self.variables
         variables[RunEnvironment.timeoutScaleVariableName] = value
 
@@ -62,7 +62,7 @@ struct RunEnvironmentTests {
     }
 
     @Test
-    func `A missing matrix is reported as a missing variable rather than an empty run.`() throws {
+    func `A missing matrix is reported as a missing variable rather than an empty run.`() {
         var variables = Self.variables
         variables[RunEnvironment.matrixVariableName] = nil
 
@@ -72,7 +72,7 @@ struct RunEnvironmentTests {
     }
 
     @Test
-    func `A matrix without servers is rejected.`() throws {
+    func `A matrix without servers is rejected.`() {
         var variables = Self.variables
         variables[RunEnvironment.matrixVariableName] = "[]"
 
@@ -82,7 +82,7 @@ struct RunEnvironmentTests {
     }
 
     @Test
-    func `A present but broken matrix fails loudly instead of being treated as no run.`() throws {
+    func `A present but broken matrix fails loudly instead of being treated as no run.`() {
         var variables = Self.variables
         variables[RunEnvironment.matrixVariableName] = "{ this is not a server list }"
 

@@ -20,7 +20,7 @@ struct DeadlineTests {
     }
 
     @Test
-    func `Work which throws in time propagates its error.`() async throws {
+    func `Work which throws in time propagates its error.`() async {
         await #expect(throws: WaitTimeoutError.self) {
             try await Deadline.run(within: .seconds(10)) {
                 throw WaitTimeoutError(expectation: "something", timeout: .seconds(1))
@@ -45,7 +45,7 @@ struct DeadlineTests {
     }
 
     @Test
-    func `A wait whose condition blocks still reaches its own timeout.`() async throws {
+    func `A wait whose condition blocks still reaches its own timeout.`() async {
         let started = ContinuousClock.now
 
         await #expect(throws: WaitTimeoutError.self) {

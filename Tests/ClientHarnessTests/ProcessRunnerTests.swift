@@ -31,14 +31,14 @@ struct ProcessRunnerTests {
     }
 
     @Test
-    func `Requiring success turns a failure into an error.`() async throws {
+    func `Requiring success turns a failure into an error.`() async {
         await #expect(throws: ProcessRunnerError.self) {
             try await ProcessRunner.runSuccessfully(URL(filePath: "/usr/bin/false"), arguments: [])
         }
     }
 
     @Test
-    func `A tool which does not exist is reported as unlaunchable.`() async throws {
+    func `A tool which does not exist is reported as unlaunchable.`() async {
         await #expect(throws: ProcessRunnerError.self) {
             try await ProcessRunner.run(URL(filePath: "/usr/bin/there-is-no-such-tool"), arguments: [])
         }

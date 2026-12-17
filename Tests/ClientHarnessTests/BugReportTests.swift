@@ -195,7 +195,7 @@ struct BugReportTests {
     /// The one mistake here which cannot be taken back, because a commit outlives the file it added.
     ///
     @Test
-    func `Reports are refused anywhere the repository would pick them up.`() throws {
+    func `Reports are refused anywhere the repository would pick them up.`() {
         let directory = URL(filePath: FileManager.default.currentDirectoryPath, directoryHint: .isDirectory).appending(path: "Sources", directoryHint: .isDirectory)
 
         let evidence = RunEvidence(directory: directory, manifest: nil, failures: [Self.failure], rooms: [], hasCaseAttribution: true)
